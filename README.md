@@ -11,6 +11,17 @@ This repository provides the code, data structure, and usage instructions for be
 
 Figure 1: Study Overview
 
+## Correction to the 2025 benchmark
+
+We corrected a material indexing error in Ogo on June 23, 2026. On July 13, 2026,
+we updated the boundary conditions to fix the inferior surface in X, Y, and Z,
+as specified in the manuscript. [Indexing fix](https://github.com/Bonelab/Ogo/commit/51513dd) ·
+[Boundary condition fix](https://github.com/Bonelab/Ogo/commit/82d613c)
+
+With both corrections, the median linear reaction force decreased by 7.62% across
+1,194 models relative to the published results.
+[Corrected Appendix A (CSV, December 11, 2026)](results/verse19fem_AppendixA_corrected_2026-12-11.csv)
+
 ## Directory Structure
 
 ```
@@ -53,7 +64,7 @@ The full dataset of cropped NIfTI files must be downloaded from OSF [insert link
 
 ## Getting Started
 
-To run the notebooks and replicate the results:
+To generate FE models with the benchmark correction:
 
 1. Clone the repository:
 
@@ -66,13 +77,16 @@ cd spineFE-benchmark
 
 ```bash
 conda env create -f environment.yml
-conda activate spineFE
+conda activate spinFE
 ```
 
-3. Install the required package:
+3. Install the archived Ogo revision with the benchmark patch.
 
 ```bash
-pip install git+https://github.com/Bonelab/Ogo.git
+git clone https://github.com/Bonelab/Ogo.git
+git -C Ogo checkout --detach 0838d573892a8e156f8fb993d493d5efc28b4a62
+git -C Ogo apply ../correction/ogo-benchmark.patch
+python -m pip install --no-deps -e ./Ogo
 ```
 
 ## Notebooks Overview

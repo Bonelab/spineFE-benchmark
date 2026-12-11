@@ -1,0 +1,42 @@
+--- a/ogo/cli/ref/SpineCompressionFe.py
++++ b/ogo/cli/ref/SpineCompressionFe.py
+@@ -704,6 +704,8 @@
+ 
+     ogo.message('Applying boundary conditions...')
+     model.ApplyBoundaryCondition("body_top", vtkbone.vtkboneConstraint.SENSE_Z, fe_displacement, "top_displacement")
++    model.ApplyBoundaryCondition("body_bottom", vtkbone.vtkboneConstraint.SENSE_X, 0, "bottom_fixed_x")
++    model.ApplyBoundaryCondition("body_bottom", vtkbone.vtkboneConstraint.SENSE_Y, 0, "bottom_fixed_y")
+     model.ApplyBoundaryCondition("body_bottom", vtkbone.vtkboneConstraint.SENSE_Z, 0, "bottom_fixed_z")
+     return model
+ 
+@@ -793,25 +795,24 @@
+     ogo.message("Setting up the Finite Element Material Table...")
+     material_table = vtkbone.vtkboneMaterialTable()
+ 
+-    # Trabecular material
++    # Corrected density-to-material indexing: IDs 1..128 use centers 0..127.
+     material_table = ogo.add_bone_material(
+-        material_table, bin_centers,
++        material_table, bin_centers[:n_bins],
+         elastic_E_func=elastic_E_func,
+         mu=poissons_ratio,
+         yield_comp_func=yield_comp_func,
+         yield_tens_func=yield_tens_func,
+-        bin_range=(0, n_bins),
++        bin_range=(1, n_bins + 1),
+         material_name='TrabBone'
+     )
+ 
+-    # Cortical material
+     material_table = ogo.add_bone_material(
+-        material_table, bin_centers,
++        material_table, bin_centers[n_bins:2 * n_bins],
+         elastic_E_func=cort_elastic_E_func,
+         mu=cort_poissons_ratio,
+         yield_comp_func=cort_yield_comp_func,
+         yield_tens_func=cort_yield_tens_func,
+-        bin_range=(n_bins, 2 * n_bins),
++        bin_range=(n_bins + 1, 2 * n_bins + 1),
+         material_name='CortBone'
+     )
+ 
